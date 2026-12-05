@@ -1,0 +1,6 @@
+group,share_percent,n_features,share_per_feature
+Nonlinear entropy,33.07,4,8.27
+Band power,30.9,10,3.09
+Spectral shape,13.72,4,3.43
+Hjorth,13.08,6,2.18
+Statistical,9.24,8,1.15

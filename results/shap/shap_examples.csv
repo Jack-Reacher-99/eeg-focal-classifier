@@ -1,0 +1,5 @@
+example,file,true_label,prob_focal,top3_pushes_logodds
+correct_focal,Data_F_Ind2226.txt,focal,0.942,X_sample_entropy +1.46; Y_sample_entropy +1.01; X_hjorth_mobility -0.46
+correct_nonfocal,Data_N_Ind0620.txt,non-focal,0.044,X_spectral_entropy -1.15; Y_power_gamma -0.65; Y_spectral_entropy -0.62
+false_focal,Data_N_Ind3272.txt,non-focal,0.998,Y_sample_entropy +1.75; X_sample_entropy +1.50; X_power_gamma +1.23
+missed_focal,Data_F_Ind2025.txt,focal,0.009,X_dominant_freq -0.98; Y_dominant_freq -0.94; Y_power_gamma -0.85
