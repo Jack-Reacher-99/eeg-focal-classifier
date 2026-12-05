@@ -1,0 +1,7 @@
+model,best_params
+Dummy,{}
+Logistic Regression,{'model__C': 10}
+SVM,"{'model__estimator__C': 10, 'model__estimator__gamma': 'scale'}"
+KNN,"{'model__n_neighbors': 5, 'model__weights': 'distance'}"
+Random Forest,"{'model__max_depth': 20, 'model__min_samples_leaf': 1}"
+Gradient Boosting,"{'model__learning_rate': 0.1, 'model__max_depth': 5, 'model__n_estimators': 300}"

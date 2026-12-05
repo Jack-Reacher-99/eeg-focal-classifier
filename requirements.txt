@@ -1,0 +1,6 @@
+numpy
+scipy
+pandas
+scikit-learn==1.9.1   # the saved model was made with this version
+joblib
+matplotlib

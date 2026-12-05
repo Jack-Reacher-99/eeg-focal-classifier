@@ -1,0 +1,13 @@
+# Raw EEG data is NOT stored here. Download it from the official UPF page (see README).
+data/
+*.zip
+Data_F_Ind*.txt
+Data_N_Ind*.txt
+
+# Python clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
