@@ -65,5 +65,5 @@ model, features = saved["model"], saved["features"]   # model is a full Pipeline
 ```
 
 ## Next steps
-- SHAP explanations for Gradient Boosting (TreeExplainer).
+- Done: SHAP explanations for Gradient Boosting, see [shap.md](shap.md).
 - Compare feature groups (statistical, Hjorth, frequency, entropy) on their own and combined.

@@ -8,6 +8,21 @@ This is part of a final-year university project (6DATA007C): *"Epilepsy: Explain
 
 ---
 
+## Project progress
+
+| Step | What | Status | Details |
+|---|---|---|---|
+| 1 | Fixed 80:20 development/test split | Done | [docs/features.md](docs/features.md) |
+| 2 | 32 features per recording | Done | [docs/features.md](docs/features.md) |
+| 3 | Train and compare 6 models | Done | [docs/models.md](docs/models.md) |
+| 4 | Explain the model with SHAP | Done | [docs/shap.md](docs/shap.md) |
+| 5 | Feature-group comparison | Next | |
+| 6 | "EEG Insight" Streamlit dashboard | Planned | |
+
+## The data
+
+The **Bern-Barcelona EEG database**: 7,500 intracranial EEG recordings (3,750 focal, 3,750 non-focal) from 5 patients with drug-resistant focal epilepsy. Each recording is one text file with 2 channels (X and Y), 512 samples per second, 20 seconds. The label comes from the file name (`Data_F_...` = focal, `Data_N_...` = non-focal). The raw files are not stored here; see [How to run it](#how-to-run-it) for the download link and [Data source and citation](#data-source-and-citation) for the licence.
+
 ## What the model does, in simple words
 
 1. **Read** one EEG recording: 2 channels (X and Y), 512 samples per second, 20 seconds (10,240 rows).
@@ -41,7 +56,7 @@ In plain words: the chosen model gets about **87 out of 100** test recordings ri
 |---|---|---|
 | ![CV comparison](results/models/cv_comparison.png) | ![ROC curves](results/models/roc_curves_test.png) | ![Confusion matrix](results/models/confusion_matrix_Gradient_Boosting.png) |
 
-More detail: [`docs/models.md`](docs/models.md) (training) and [`docs/features.md`](docs/features.md) (features).
+More detail: [`docs/models.md`](docs/models.md) (training) and [`docs/features.md`](docs/features.md) (data split and features).
 
 ## Why the model decides what it decides (SHAP)
 
@@ -59,6 +74,9 @@ Each dot is one test recording. Red = high feature value, blue = low. Dots right
 
 - **Only 5 patients.** All recordings come from 5 people with drug-resistant focal epilepsy. The database has no patient IDs, so the split is by recording, not by patient: the same patients appear in both the development and test sets. Scores on a brand-new patient would probably be lower.
 - **One dataset only.** The model has not been tested on any other hospital, device or EEG setup.
+- **Explanations describe the model, not the disease.** SHAP shows which features the model relies on. Features that carry similar information (for example delta power and sample entropy) share credit, so a low rank does not mean a feature is useless.
+- **Some settings are still to be confirmed** with the supervisor: the 80:20 split (an older plan said 70:30), the gamma band limit (100 Hz), absolute vs relative band power, and scikit-learn Gradient Boosting vs XGBoost.
+- **Fixed threshold.** A probability of 0.5 or more is called "focal". The model makes more false "focal" calls (115) than missed focal recordings (75) on the test set.
 - **Not a medical device.** See the warning at the top.
 
 ---
@@ -103,8 +121,9 @@ python load_and_plot_one_sample.py "C:/path/to/Data_F_Ind0001.txt"     # look at
 python make_split.py --data "C:/path/to/eeg/folder"                   # fixed 80:20 split -> split.csv
 python extract_features.py --data "C:/path/to/eeg/folder"             # 32 features per file -> features.csv
 python train_models.py --features ../results/full/features.csv --out ../results/models
+python explain_shap.py                                                  # SHAP plots -> ../results/shap
 ```
-Feature extraction takes about 0.4 s per file (about 50 minutes for all 7,500). Training takes roughly 15 to 30 minutes on a normal laptop.
+Feature extraction takes about 0.4 s per file (about 50 minutes for all 7,500). Training takes roughly 15 to 30 minutes on a normal laptop. SHAP takes about 10 seconds.
 
 ### Use the model in your own Python code
 ```python
@@ -129,11 +148,11 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 | `results/full/` | `features.csv` (7,500 recordings × 32 features) and `split.csv` |
 | `results/models/` | The saved model, result tables and plots |
 | `results/shap/` | SHAP plots and tables |
-| `docs/` | Longer explanations of the features and the models |
+| `docs/` | Longer explanations: `features.md` (data and features), `models.md` (training), `shap.md` (explanations) |
 
 ## Coming next
 
-- **Feature-group comparison:** training on each feature group alone to confirm what SHAP shows.
+- **Feature-group comparison:** training on each feature group alone (statistical, Hjorth, band power, spectral shape, entropy) to confirm what SHAP shows.
 - **EEG Insight dashboard:** a Streamlit app to upload a recording and see the prediction and its explanation. A hosted demo can be added then.
 
 ## Data source and citation
