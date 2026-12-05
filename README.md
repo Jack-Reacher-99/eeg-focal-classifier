@@ -43,6 +43,18 @@ In plain words: the chosen model gets about **87 out of 100** test recordings ri
 
 More detail: [`docs/models.md`](docs/models.md) (training) and [`docs/features.md`](docs/features.md) (features).
 
+## Why the model decides what it decides (SHAP)
+
+`scripts/explain_shap.py` explains the model with SHAP (TreeExplainer) on the 1,500 test recordings. Full write-up: [docs/shap.md](docs/shap.md).
+
+- **Sample entropy is the main clue** (about a quarter of all importance, X and Y together). Focal recordings are more regular: lower entropy pushes the prediction towards focal. This matches Andrzejak et al. (2012), who found focal signals less random than non-focal ones.
+- **Band power comes second:** more gamma and less beta power push towards focal.
+- By group: nonlinear entropy 33%, band power 31%, spectral shape 14%, Hjorth 13%, simple statistics 9%. Both channels matter about equally.
+
+![Global SHAP summary](results/shap/shap_beeswarm.png)
+
+Each dot is one test recording. Red = high feature value, blue = low. Dots right of the line pushed the model towards **focal**. Per-recording waterfall plots (a correct focal, a correct non-focal, and one of each kind of mistake) are in `results/shap/`.
+
 ## Limitations (please read)
 
 - **Only 5 patients.** All recordings come from 5 people with drug-resistant focal epilepsy. The database has no patient IDs, so the split is by recording, not by patient: the same patients appear in both the development and test sets. Scores on a brand-new patient would probably be lower.
@@ -113,13 +125,15 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 | `scripts/extract_features.py` | Computes the 32 features for every file |
 | `scripts/train_models.py` | Tunes, compares and tests six models, saves the best one |
 | `scripts/predict.py` | Uses the saved model on new recordings |
+| `scripts/explain_shap.py` | Explains the model with SHAP (global and per-recording plots) |
 | `results/full/` | `features.csv` (7,500 recordings × 32 features) and `split.csv` |
 | `results/models/` | The saved model, result tables and plots |
+| `results/shap/` | SHAP plots and tables |
 | `docs/` | Longer explanations of the features and the models |
 
 ## Coming next
 
-- **Explainability (SHAP):** showing which features pushed each prediction towards focal or non-focal.
+- **Feature-group comparison:** training on each feature group alone to confirm what SHAP shows.
 - **EEG Insight dashboard:** a Streamlit app to upload a recording and see the prediction and its explanation. A hosted demo can be added then.
 
 ## Data source and citation
