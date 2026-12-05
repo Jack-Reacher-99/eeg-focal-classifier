@@ -88,7 +88,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-**Online:** the app can be hosted for free on Streamlit Community Cloud, privately (invited people only). Step-by-step: [docs/dashboard.md](docs/dashboard.md#put-it-online-free-streamlit-community-cloud).
+**Online:** <https://eeg-focal-classifier-4sm6quhwpnbehkwwmzpejj.streamlit.app/> (Streamlit Community Cloud, **private**: only people invited by the owner can open it). Step-by-step: [docs/dashboard.md](docs/dashboard.md#put-it-online-free-streamlit-community-cloud).
 
 ![EEG Insight: one test recording explained](docs/screenshots/1_analyse_test_recording.png)
 

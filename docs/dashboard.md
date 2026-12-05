@@ -19,6 +19,8 @@ It uses about 400 MB of memory and starts in a few seconds, so it runs fine on a
 
 ## Put it online (free, Streamlit Community Cloud)
 
+**Live app (since 5 Dec 2026):** <https://eeg-focal-classifier-4sm6quhwpnbehkwwmzpejj.streamlit.app/>. It is **private**: ask the owner for an invitation (the owner adds you with **Share** → your email).
+
 The app runs online exactly as it is. The raw EEG dataset is **not** needed: predictions and explanations use the saved features, and the 5 example recordings in `sample_data/` give real waveforms (visitors can also download one and upload it).
 
 You do these steps yourself, because they need your own sign-ins (about 10 minutes):
