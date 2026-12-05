@@ -1,0 +1,165 @@
+/* =========================================================================
+   style.css  -  the look of the EEG Insight dashboard.
+   app.py reads this file and adds it to the page. Streamlit's own theme
+   (colours, rounded corners) is in .streamlit/config.toml; this file adds
+   the extra pieces: the hero banner, cards, badges and the pill-shaped tabs.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink: #0f172a;          /* main text */
+  --muted: #64748b;        /* secondary text */
+  --line: #e2e8f0;         /* thin borders */
+  --card: #ffffff;
+  --brand: #4f46e5;        /* indigo */
+  --brand-2: #0ea5a4;      /* teal */
+  --focal: #e0533d;        /* towards focal (warm) */
+  --nonfocal: #2f6fd6;     /* towards non-focal (cool) */
+  --amber-bg: #fff7e6;
+  --amber-ink: #8a5a00;
+}
+
+/* Inter for the text we write ourselves (Streamlit's own widgets use the theme font) */
+.hero, .notice, .card, .verdict, .fact, .reason, .story, .kpi, .step, .empty, .footer {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Less empty space at the top, a comfortable reading width */
+.block-container { padding-top: 1.6rem; padding-bottom: 4rem; max-width: 1240px; }
+
+/* ---------- Hero banner ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  border-radius: 22px; padding: 30px 34px;
+  background: radial-gradient(circle at 85% 20%, rgba(14,165,164,.55), transparent 45%),
+              linear-gradient(120deg, #1e1b4b 0%, #3730a3 55%, #0e7490 100%);
+  color: #fff; margin-bottom: 14px;
+}
+.hero::after {               /* faint EEG-like wave drawn with CSS, purely decorative */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 70px; opacity: .18;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 70' preserveAspectRatio='none'><path d='M0 40 L40 40 L55 15 L70 60 L85 30 L100 42 L150 40 L165 10 L180 65 L195 35 L210 40 L280 40 L295 20 L310 55 L325 38 L380 40 L395 5 L410 68 L425 32 L440 40 L520 40 L535 22 L550 58 L565 36 L600 40' fill='none' stroke='white' stroke-width='3'/></svg>") repeat-x;
+  background-size: 600px 70px;
+}
+.hero h1 { color: #fff; font-size: 2.3rem; font-weight: 800; margin: 0 0 4px 0; padding: 0; letter-spacing: -0.02em; }
+.hero p  { color: rgba(255,255,255,.86); font-size: 1.02rem; margin: 0; max-width: 720px; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.hero .chip {
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px; padding: 5px 12px; font-size: .85rem; color: #fff;
+}
+.hero .chip b { font-weight: 700; }
+.tag {
+  display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.18); color: #fff; margin-bottom: 10px;
+}
+
+/* ---------- Disclaimer strip ---------- */
+.notice {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--amber-bg); color: var(--amber-ink);
+  border: 1px solid #f6d9a0; border-radius: 14px; padding: 11px 16px; font-size: .9rem;
+  margin-bottom: 6px;
+}
+.notice b { color: #6b4500; }
+
+/* ---------- Tabs as pills ---------- */
+[role="tablist"] {
+  gap: 6px; background: #e8eaf4; padding: 5px; border-radius: 14px; width: fit-content;
+  border: none !important; box-shadow: none !important;
+}
+[role="tab"] {
+  padding: 8px 16px !important; border-radius: 10px; background: transparent;
+  border: none !important;
+}
+[role="tab"] p { font-weight: 600 !important; color: var(--muted); font-size: .95rem !important; }
+[role="tab"][aria-selected="true"] { background: #fff !important; box-shadow: 0 1px 3px rgba(15,23,42,.14); }
+[role="tab"][aria-selected="true"] p { color: var(--brand) !important; }
+.react-aria-SelectionIndicator { display: none !important; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.step {
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 8px 0;
+  font-weight: 700; font-size: 1.15rem; color: var(--ink);
+}
+.step .num {
+  width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center;
+  justify-content: center; background: var(--brand); color: #fff; font-size: .9rem;
+}
+.muted { color: var(--muted); font-size: .9rem; }
+
+/* Verdict card: the model's answer */
+.verdict { border-radius: 20px; padding: 22px 24px; color: #fff; }
+.verdict.focal    { background: linear-gradient(135deg, #b8372a, #e0533d); }
+.verdict.nonfocal { background: linear-gradient(135deg, #1d4fa3, #2f6fd6); }
+.verdict .label { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.verdict .answer { font-size: 2.1rem; font-weight: 800; line-height: 1.15; margin: 4px 0 2px 0; }
+.verdict .sub { font-size: .95rem; opacity: .92; }
+
+/* Probability scale: blue (non-focal) to red (focal) with a marker */
+.scale { margin-top: 14px; }
+.scale .bar {
+  position: relative; height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, #2f6fd6 0%, #e5e7eb 50%, #e0533d 100%);
+}
+.scale .marker {
+  position: absolute; top: -5px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; border: 4px solid var(--ink); transform: translateX(-50%);
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.scale .ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 6px; }
+
+/* Small facts next to the verdict */
+.fact { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; margin-bottom: 10px; }
+.fact .k { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.fact .v { font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.badge.ok  { background: #e7f7ec; color: #0b6b22; }
+.badge.bad { background: #fdecea; color: #a3281b; }
+.badge.mid { background: #fff4db; color: #8a5a00; }
+
+/* Reason cards ("why") */
+.reason {
+  border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 8px; background: #fff; font-size: .92rem; color: var(--ink);
+}
+.reason.up   { border-left-color: var(--focal); }
+.reason.down { border-left-color: var(--nonfocal); }
+.reason .head { font-weight: 700; margin-bottom: 2px; }
+.reason .dir.up   { color: #b8372a; font-weight: 700; }
+.reason .dir.down { color: #1d4fa3; font-weight: 700; }
+
+/* Story line: start 48% -> end 94% */
+.story { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px 0; }
+.story .pill { border-radius: 999px; padding: 6px 14px; font-weight: 700; border: 1px solid var(--line); background: #fff; }
+.story .arrow { color: var(--muted); font-size: 1.2rem; }
+
+/* KPI tiles on the results tab */
+.kpi { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: #fff; height: 100%; }
+.kpi .k { font-size: .8rem; color: var(--muted); }
+.kpi .v { font-size: 1.7rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.kpi .d { font-size: .8rem; color: var(--muted); }
+
+/* Empty state */
+.empty { text-align: center; padding: 40px 20px; border: 2px dashed var(--line); border-radius: 18px; color: var(--muted); }
+.empty .big { font-size: 2.4rem; }
+
+/* Footer */
+.footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+
+/* ---------- Phones: smaller banner and text ---------- */
+@media (max-width: 640px) {
+  .hero { padding: 18px 18px 22px; border-radius: 16px; }
+  .hero h1 { font-size: 1.6rem; }
+  .hero p { font-size: .9rem; }
+  .hero .chips { gap: 6px; margin-top: 12px; }
+  .hero .chip { font-size: .72rem; padding: 3px 9px; }
+  .notice { font-size: .82rem; }
+  .verdict .answer { font-size: 1.6rem; }
+  [role="tablist"] { width: 100%; overflow-x: auto; }
+}

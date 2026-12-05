@@ -5,4 +5,5 @@ scikit-learn==1.9.1   # the saved model was made with this version
 joblib
 matplotlib
 shap
-streamlit>=1.46   # for the EEG Insight dashboard (app.py)
+streamlit>=1.50   # for the EEG Insight dashboard (app.py)
+plotly>=5.20      # interactive charts in the dashboard

@@ -90,7 +90,7 @@ streamlit run app.py
 
 **Online:** <https://eeg-focal-classifier-4sm6quhwpnbehkwwmzpejj.streamlit.app/> (Streamlit Community Cloud, **private**: only people invited by the owner can open it). Step-by-step: [docs/dashboard.md](docs/dashboard.md#put-it-online-free-streamlit-community-cloud).
 
-![EEG Insight: one test recording explained](docs/screenshots/1_analyse_test_recording.png)
+![EEG Insight: one recording explained](docs/screenshots/1_analyse_example.png)
 
 ---
 
@@ -171,6 +171,7 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 | `results/models/` | The saved model, result tables and plots |
 | `results/shap/` | SHAP plots and tables |
 | `docs/` | Longer explanations: `features.md` (data and features), `models.md` (training), `shap.md` (explanations), `dashboard.md` (the dashboard), `screenshots/` |
+| `dashboard/` | The dashboard's charts (`charts.py`) and look (`style.css`) |
 
 ## Coming next
 

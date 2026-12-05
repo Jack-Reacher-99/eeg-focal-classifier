@@ -52,57 +52,62 @@ You can also set the folder before starting, e.g. on Windows PowerShell: `$env:E
 
 ## The four tabs
 
-### 1. 🔍 Analyse a recording
+The page opens with a banner (key numbers), the **"Not a diagnostic tool"** notice, and a **📖 Word list** button that explains focal, non-focal, probability, feature and SHAP in plain words. Advanced settings (the raw-data folder) sit in the sidebar, which is closed by default (» arrow, top left).
 
-Choose **Pick a test recording** (one of the 1,500 recordings the model never saw while learning; *Interesting examples* lists the 5 bundled recordings: a correct focal, a correct non-focal, one of each kind of mistake and one the model is unsure about) or **Upload a .txt file** (one Bern-Barcelona style file: 10,240 lines, two numbers per line). For an uploaded file the app computes the same 32 features as `extract_features.py` (takes a second or two).
+### 1. 🔍 Analyse
 
-The page then shows:
+Four numbered steps, top to bottom:
 
-1. **The signal**: channel X and channel Y. The slider picks which part of the 20 seconds to show.
-2. **The model's answer**: focal or non-focal, the probability of focal, and (for database files) the true class and whether the model was right. Between 40% and 60% the app says the model is uncertain. If you upload a file that was in the **training** data, it warns you that the result is too optimistic.
-3. **Why**: the model starts at its average answer (48% focal) and each of the 32 features pushes the score up (towards focal, red bars) or down (towards non-focal, blue bars). These pushes are SHAP values, computed live with `shap.TreeExplainer` for this one recording. Next to the chart, the 5 strongest pushes are written as sentences, e.g. *"Channel X: how irregular the signal is (sample entropy) = 0.26, lower than about 74% of the training recordings. This strongly pushed the answer towards focal."* An expander lists all 32 values.
+1. **Choose a recording** with the three buttons: **⭐ Examples** (the 5 bundled recordings: a correct focal, a correct non-focal, one of each kind of mistake and one the model is unsure about; 🔴 = focal, 🔵 = non-focal), **🗂️ Test set** (any of the 1,500 test recordings, filter Focal / Non-focal, type to search) or **⬆️ Upload** (one Bern-Barcelona `.txt` file; example files can be downloaded right there). For an uploaded file the app computes the same 32 features as `extract_features.py` (a second or two).
+2. **The model's answer**: a red (focal) or blue (non-focal) card with the probability, a blue-to-red scale with a marker, the true class with ✓/✗ when known, and a confidence level in words (very confident, fairly confident, leaning, uncertain). Uploading a file that was in the **training** data gives a warning that the result is too optimistic.
+3. **The signal**: both channels in an interactive chart. It opens on the first 5 seconds; drag the handles of the small overview strip to move through all 20 seconds, hover for exact values.
+4. **Why did the model say this?** A one-line story (average answer 48% focal → how many features push each way → this recording's answer), the 10 strongest SHAP pushes as a chart (red = towards focal, blue = towards non-focal; computed live with `shap.TreeExplainer`), and the 5 strongest reasons as cards, e.g. *"Irregularity (channel X) · strong push → focal. Value 0.26: lower than about 74% of the training recordings."* An expander lists all 32 values.
 
-![Analyse a test recording](screenshots/1_analyse_test_recording.png)
+![Analyse an example recording](screenshots/1_analyse_example.png)
 
 Uploading a file works the same way:
 
-![Upload a file](screenshots/5_upload_file.png)
+![Upload a file](screenshots/5_upload_result.png)
 
-### 2. 📊 Model results
+### 2. 📊 Performance
 
-Test-set scores of the chosen Gradient Boosting model (accuracy 87.3%, recall 90.0%, specificity 84.7%, macro F1 0.873, ROC-AUC 0.938), the confusion matrix, the ROC curves and the table comparing all six models. These come from the files saved by `train_models.py`.
+Five score tiles (accuracy 87.3%, focal found 90.0%, non-focal found 84.7%, macro F1 0.873, ROC-AUC 0.938), an interactive confusion matrix in plain words (correct / false alarm / missed), and the six models compared. ROC curves, cross-validation and the full table are in an expander. Numbers come from the files saved by `train_models.py`.
 
-![Model results](screenshots/2_model_results.png)
+![Performance](screenshots/2_performance.png)
 
-### 3. 🧩 What the model relies on
+### 3. 🧩 What it learned
 
-Global SHAP importance from `explain_shap.py`: share per feature group (entropy 33%, band power 31%, ...), per channel (X 53%, Y 47%), and the 10 most important features in plain words, with whether a higher value means "more focal" or "more non-focal". The beeswarm and dependence plots are in an expander.
+Global SHAP importance from `explain_shap.py`: a one-sentence summary, the share per kind of measurement (entropy 33%, band power 31%, ...), per channel (X 53%, Y 47%), and the 8 most important measurements as cards with "higher → more focal" or "lower → more focal" badges. The beeswarm and dependence plots (for the report) are in an expander.
 
-![Global explanation](screenshots/3_global_explanation.png)
+![What it learned](screenshots/3_what_it_learned.png)
 
 ### 4. ℹ️ About
 
-What the project is, the data and its citation, the limitations, and general epilepsy facts from the [WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/epilepsy), kept separate from the model's output.
+The full disclaimer, what the project is, how it works, the limitations, the data and its citation, and general epilepsy facts from the [WHO fact sheet](https://www.who.int/news-room/fact-sheets/detail/epilepsy), kept separate from the model's output.
 
 ![About](screenshots/4_about.png)
 
+### On a phone
+
+The layout stacks into one column and the banner gets smaller.
+
+<img src="screenshots/6_phone.png" width="300" alt="EEG Insight on a phone">
+
 ## How the code is organised
 
-Everything is in `app.py`, in this order:
-
-| Part | What it does |
+| File | What it does |
 |---|---|
-| 0. Paths | Finds the `results/` folder and imports `parse_eeg_text` (from `scripts/eeg_data.py`) and `extract_channel_features` (from `scripts/eeg_features.py`), so the dashboard uses exactly the same code as training. |
-| 1. Loading | Loads the model, `features.csv` and the result tables once (`st.cache_resource` / `st.cache_data`), because Streamlit re-runs the whole file after every click. Also builds the list of raw files in the data folder and inside its zips. |
-| 2. Drawing | Small matplotlib functions: the signal plot, the push (SHAP) bar chart, the group-share chart. |
-| 3. Words | Turns SHAP numbers into sentences ("strongly / moderately / slightly", "higher / lower than X% of the training recordings"). |
-| 4. The page | The title, warning, sidebar and the four tabs. |
+| `app.py` | The page. In order: **0** paths, imports and the plain-language texts (feature names, word list); **1** loading the model, `features.csv` and result tables once (`st.cache_resource` / `st.cache_data`, because Streamlit re-runs the file after every click) and finding raw files in folders and zips; **2** turning SHAP numbers into reason cards; **3** the page itself: banner, notice, sidebar and the four tabs. |
+| `dashboard/charts.py` | The interactive Plotly charts: signal, SHAP pushes, feature groups, model comparison, confusion matrix. |
+| `dashboard/style.css` | The look: banner, notice, pill-shaped tabs, verdict card, reason cards, score tiles, phone layout. |
+| `.streamlit/config.toml` | Theme (indigo accent, light background, Inter font, rounded corners), hides developer buttons, no usage statistics, 5 MB upload limit. |
+| `scripts/eeg_data.py`, `scripts/eeg_features.py` | Reused unchanged, so the dashboard computes exactly the same features as training. |
 
-`.streamlit/config.toml` hides Streamlit's developer buttons, turns off usage statistics and limits uploads to 5 MB.
+Colours: red `#e0533d` always means "towards focal" and blue `#2f6fd6` "towards non-focal"; the pair was checked to stay distinguishable for colour-blind readers, and every colour also comes with a word or arrow.
 
 ## Testing done (5 Dec 2026)
 
-- Started with `streamlit run app.py` (Streamlit 1.68, scikit-learn 1.9.1, shap 0.54) and clicked through all four tabs in a headless browser: no errors.
+- Started with `streamlit run app.py` (Streamlit 1.68, scikit-learn 1.9.1, shap 0.54, plotly 7.2) and clicked through all four tabs in a headless browser, on a desktop and a phone-sized screen: no errors. All 5 examples and the upload work.
 - Test recordings with raw files read from the two zips `Data_F_Ind_1501_2250.zip` and `Data_N_Ind_1_750.zip`: waveform shown, probabilities match `shap_examples.csv` (e.g. Data_F_Ind2226: 94% focal).
 - Uploaded `Data_F_Ind1501.txt`: features computed, 100% focal, and the "was in the training data" warning appears (it is in the development set).
 - With no raw data folder: prediction and explanation still shown, with a note that the waveform is missing.

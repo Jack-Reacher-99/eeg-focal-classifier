@@ -7,3 +7,13 @@ gatherUsageStats = false       # do not send usage statistics to Streamlit
 
 [server]
 maxUploadSize = 5              # MB; one EEG file is only about 0.3 MB
+
+# The colour theme. The extra styling (banner, cards) is in dashboard/style.css.
+[theme]
+base = "light"
+primaryColor = "#4f46e5"              # indigo: buttons, sliders, selected items
+backgroundColor = "#f7f8fc"           # very light grey-blue page
+secondaryBackgroundColor = "#eef0f7"  # inputs and the sidebar
+textColor = "#0f172a"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, sans-serif"   # Inter from Google Fonts
+baseRadius = "0.75rem"                # rounded corners
