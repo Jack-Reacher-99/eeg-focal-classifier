@@ -11,3 +11,6 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+
+# ...except the 5 small sample recordings the online dashboard uses
+!sample_data/*.txt

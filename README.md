@@ -88,6 +88,8 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+**Online:** the app can be hosted for free on Streamlit Community Cloud, privately (invited people only). Step-by-step: [docs/dashboard.md](docs/dashboard.md#put-it-online-free-streamlit-community-cloud).
+
 ![EEG Insight: one test recording explained](docs/screenshots/1_analyse_test_recording.png)
 
 ---
@@ -155,6 +157,7 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 | Folder / file | What it is |
 |---|---|
 | `app.py` | The EEG Insight dashboard (`streamlit run app.py`) |
+| `sample_data/` | 5 example raw recordings (test set, CC BY 4.0) so the online dashboard can show waveforms |
 | `.streamlit/config.toml` | Dashboard settings (hides developer buttons, upload limit) |
 | `scripts/eeg_data.py` | Finds and reads EEG files, works out the label from the file name |
 | `scripts/eeg_features.py` | The 16 feature functions for one channel |
@@ -172,7 +175,7 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 ## Coming next
 
 - **Feature-group comparison:** training on each feature group alone (statistical, Hjorth, band power, spectral shape, entropy) to confirm what SHAP shows.
-- **Dashboard user testing:** ask a few people to try EEG Insight and note what is unclear. A hosted demo is possible later (the repository is private for now).
+- **Dashboard user testing:** ask a few people to try EEG Insight and note what is unclear. 
 
 ## Data source and citation
 
