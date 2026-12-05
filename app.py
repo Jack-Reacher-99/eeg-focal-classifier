@@ -16,7 +16,10 @@ How to run it (from the main folder of the repository, the one with this file in
     streamlit run app.py
 Your web browser opens at http://localhost:8501. Stop it with Ctrl+C in the terminal.
 
-Optional: to see the WAVEFORM of a test recording, the dashboard needs the raw EEG files.
+The repository includes 5 example recordings (folder sample_data/), so the waveform of those
+5 is always shown, also in the online version.
+
+Optional: to see the WAVEFORM of any other test recording, the dashboard needs the raw EEG files.
 Type the folder that holds them in the sidebar (default: Downloads/EEG_data). It finds the
 files there as plain .txt files OR inside the 10 downloaded .zip archives, so you do NOT
 have to unzip anything. Without the raw files you still get the prediction and SHAP
@@ -46,6 +49,7 @@ import streamlit as st
 # ----------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent             # the repository folder
 RESULTS = ROOT / "results"
+SAMPLE_DIR = ROOT / "sample_data"                  # 5 small example recordings shipped with the app
 sys.path.insert(0, str(ROOT / "scripts"))          # so we can import our own scripts
 from eeg_data import parse_eeg_text                 # noqa: E402  (reads one EEG file)
 from eeg_features import FS, extract_channel_features  # noqa: E402  (the 16 features per channel)
@@ -278,12 +282,14 @@ with st.sidebar:
         help="Only used to draw the waveform of a TEST recording. Loose .txt files and the "
              "downloaded .zip archives both work. Uploaded files never need this.",
     )
-    raw_index = index_raw_files(data_dir)
-    if raw_index:
-        st.success(f"Found {len(raw_index):,} raw EEG files.")
+    user_files = index_raw_files(data_dir)
+    # The 5 bundled examples are always available; files in your own folder are added on top.
+    raw_index = {**index_raw_files(str(SAMPLE_DIR)), **user_files}
+    if user_files:
+        st.success(f"Found {len(user_files):,} raw EEG files.")
     else:
-        st.info("No raw EEG files found there. Predictions and explanations still work; "
-                "only the waveform of test recordings is hidden.")
+        st.info("No raw EEG files found there, so waveforms are shown only for the 5 "
+                "example recordings. Predictions and explanations work for all of them.")
     st.divider()
     st.markdown(f"**Model:** {MODEL_NAME}  \n**Trained on:** {len(dev_rows):,} recordings  \n"
                 f"**Tested on:** {len(test_rows):,} unseen recordings")
@@ -307,21 +313,16 @@ with tab_analyse:
 
     if source == "Pick a test recording":
         # Some interesting examples first (chosen in explain_shap.py), then filters for the rest
-        examples = load_csv("shap/shap_examples.csv")
-        example_text = {
-            "correct_focal": "a focal recording the model got right",
-            "correct_nonfocal": "a non-focal recording the model got right",
-            "false_focal": "a non-focal recording the model wrongly called focal",
-            "missed_focal": "a focal recording the model missed",
-        }
+        # The 5 example recordings in sample_data/ (their raw files are included, so
+        # their waveform is always shown)
+        examples = pd.read_csv(SAMPLE_DIR / "examples.csv")
         col1, col2 = st.columns([1, 2])
         with col1:
             show = st.selectbox("Show", ["Interesting examples", "All test recordings",
                                          "Only focal", "Only non-focal"])
         if show == "Interesting examples":
             options = list(examples["file"])
-            labels = {f: f"{f} — {example_text.get(e, e)}"
-                      for f, e in zip(examples["file"], examples["example"])}
+            labels = {f: f"{f} — {d}" for f, d in zip(examples["file"], examples["description"])}
         else:
             subset = test_rows
             if show == "Only focal":
@@ -346,7 +347,11 @@ with tab_analyse:
             "sampled at 512 Hz.", type=["txt"])
         if uploaded is None:
             st.info("Waiting for a file. Tip: any Data_F_IndNNNN.txt or Data_N_IndNNNN.txt "
-                    "from the database works.")
+                    "from the database works. No file at hand? Download an example below, "
+                    "then upload it.")
+            for example in sorted(SAMPLE_DIR.glob("Data_*.txt")):
+                st.download_button(f"Download {example.name}", example.read_bytes(),
+                                   file_name=example.name, mime="text/plain")
         else:
             file_name = uploaded.name
             try:

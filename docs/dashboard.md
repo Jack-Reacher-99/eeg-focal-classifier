@@ -17,9 +17,29 @@ Your browser opens at <http://localhost:8501>. To stop the app, press **Ctrl+C**
 
 It uses about 400 MB of memory and starts in a few seconds, so it runs fine on an 8 GB laptop. Nothing is sent to the internet: everything runs on your own computer.
 
+## Put it online (free, Streamlit Community Cloud)
+
+The app runs online exactly as it is. The raw EEG dataset is **not** needed: predictions and explanations use the saved features, and the 5 example recordings in `sample_data/` give real waveforms (visitors can also download one and upload it).
+
+You do these steps yourself, because they need your own sign-ins (about 10 minutes):
+
+1. Go to <https://share.streamlit.io> and click **Continue with GitHub**. Sign in with the GitHub account that owns this repository.
+2. When asked, allow Streamlit to see your **private** repositories (it needs this because the repository is private).
+3. Click **Create app** → **Deploy a public app from GitHub** (this is just the name of the form; the visibility is chosen later).
+4. Fill in: Repository `Jack-Reacher-99/eeg-focal-classifier`, Branch `main`, Main file path `app.py`. Optionally pick an app URL such as `eeg-insight`.
+5. Open **Advanced settings** and choose **Python 3.12**. Click **Deploy**. The first start takes a few minutes while it installs the libraries.
+6. **Who can see it.** An app from a private repository is **private by default**: only you can open it. To let someone else in (for example your supervisor), click **Share** (top right of the app) → type their email → **Invite**. They get an email with a link and sign in with Google or a one-time email link. You can only have **one** private app at a time on the free plan.
+   Only make it public (**Share** → *Make this app public*) if you are happy for anyone on the internet to see it.
+
+To update the online app later, just push to `main`: it restarts with the new code by itself.
+
+Free apps go to sleep after some days without visitors. Opening the link wakes them up (takes a minute).
+
+More help: [Streamlit docs: deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app) and [share your app](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app).
+
 ## Seeing the waveform of test recordings (optional)
 
-The raw EEG files are not in the repository. The dashboard still works without them, because the 32 features of every test recording are saved in `results/full/features.csv`. Only the **signal plot** of a test recording needs the raw file.
+The full raw dataset is not in the repository (only 5 example files in `sample_data/`). The dashboard still works without it, because the 32 features of every test recording are saved in `results/full/features.csv`. Only the **signal plot** of a test recording needs the raw file.
 
 In the sidebar, type the folder that holds the raw files. The default is `Downloads/EEG_data` in your home folder. The app looks in that folder and all its sub-folders for:
 
@@ -32,7 +52,7 @@ You can also set the folder before starting, e.g. on Windows PowerShell: `$env:E
 
 ### 1. 🔍 Analyse a recording
 
-Choose **Pick a test recording** (one of the 1,500 recordings the model never saw while learning; *Interesting examples* lists one correct focal, one correct non-focal and one of each kind of mistake) or **Upload a .txt file** (one Bern-Barcelona style file: 10,240 lines, two numbers per line). For an uploaded file the app computes the same 32 features as `extract_features.py` (takes a second or two).
+Choose **Pick a test recording** (one of the 1,500 recordings the model never saw while learning; *Interesting examples* lists the 5 bundled recordings: a correct focal, a correct non-focal, one of each kind of mistake and one the model is unsure about) or **Upload a .txt file** (one Bern-Barcelona style file: 10,240 lines, two numbers per line). For an uploaded file the app computes the same 32 features as `extract_features.py` (takes a second or two).
 
 The page then shows:
 
@@ -88,6 +108,5 @@ Everything is in `app.py`, in this order:
 
 ## Ideas for later
 
-- A hosted demo (e.g. Streamlit Community Cloud). The repository is private for now, so this needs a decision first.
 - Let the user change the 0.5 threshold and see how recall and specificity change.
 - User testing with a few people, to check the plain-language text is clear.

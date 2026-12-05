@@ -1,0 +1,6 @@
+file,description
+Data_F_Ind2226.txt,a focal recording the model got right
+Data_N_Ind0620.txt,a non-focal recording the model got right
+Data_N_Ind0147.txt,a non-focal recording the model wrongly called focal
+Data_F_Ind2025.txt,a focal recording the model missed
+Data_F_Ind1875.txt,a focal recording the model is unsure about
