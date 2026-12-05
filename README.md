@@ -16,8 +16,8 @@ This is part of a final-year university project (6DATA007C): *"Epilepsy: Explain
 | 2 | 32 features per recording | Done | [docs/features.md](docs/features.md) |
 | 3 | Train and compare 6 models | Done | [docs/models.md](docs/models.md) |
 | 4 | Explain the model with SHAP | Done | [docs/shap.md](docs/shap.md) |
-| 5 | Feature-group comparison | Next | |
-| 6 | "EEG Insight" Streamlit dashboard | Planned | |
+| 5 | "EEG Insight" Streamlit dashboard | Done | [docs/dashboard.md](docs/dashboard.md) |
+| 6 | Feature-group comparison | Next | |
 
 ## The data
 
@@ -79,6 +79,17 @@ Each dot is one test recording. Red = high feature value, blue = low. Dots right
 - **Fixed threshold.** A probability of 0.5 or more is called "focal". The model makes more false "focal" calls (115) than missed focal recordings (75) on the test set.
 - **Not a medical device.** See the warning at the top.
 
+## The EEG Insight dashboard
+
+`app.py` is a Streamlit web app that shows everything above for **one recording at a time**: the two EEG channels, the model's answer with its probability, and a SHAP explanation in plain words. Pick one of the 1,500 test recordings or upload a Bern-Barcelona `.txt` file. Other tabs show the test results, what the model relies on overall, and the limitations. Full guide: [docs/dashboard.md](docs/dashboard.md).
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+![EEG Insight: one test recording explained](docs/screenshots/1_analyse_test_recording.png)
+
 ---
 
 ## How to run it
@@ -125,6 +136,12 @@ python explain_shap.py                                                  # SHAP p
 ```
 Feature extraction takes about 0.4 s per file (about 50 minutes for all 7,500). Training takes roughly 15 to 30 minutes on a normal laptop. SHAP takes about 10 seconds.
 
+### 5. Open the dashboard
+```bash
+streamlit run app.py          # from the main folder; opens http://localhost:8501
+```
+See [docs/dashboard.md](docs/dashboard.md) for what each tab shows and how to let it find the raw EEG files (it can read them straight from the downloaded zips).
+
 ### Use the model in your own Python code
 ```python
 import joblib
@@ -137,6 +154,8 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 
 | Folder / file | What it is |
 |---|---|
+| `app.py` | The EEG Insight dashboard (`streamlit run app.py`) |
+| `.streamlit/config.toml` | Dashboard settings (hides developer buttons, upload limit) |
 | `scripts/eeg_data.py` | Finds and reads EEG files, works out the label from the file name |
 | `scripts/eeg_features.py` | The 16 feature functions for one channel |
 | `scripts/load_and_plot_one_sample.py` | Loads one recording and plots both channels |
@@ -148,12 +167,12 @@ model, features = saved["model"], saved["features"]   # features = the 32 column
 | `results/full/` | `features.csv` (7,500 recordings × 32 features) and `split.csv` |
 | `results/models/` | The saved model, result tables and plots |
 | `results/shap/` | SHAP plots and tables |
-| `docs/` | Longer explanations: `features.md` (data and features), `models.md` (training), `shap.md` (explanations) |
+| `docs/` | Longer explanations: `features.md` (data and features), `models.md` (training), `shap.md` (explanations), `dashboard.md` (the dashboard), `screenshots/` |
 
 ## Coming next
 
 - **Feature-group comparison:** training on each feature group alone (statistical, Hjorth, band power, spectral shape, entropy) to confirm what SHAP shows.
-- **EEG Insight dashboard:** a Streamlit app to upload a recording and see the prediction and its explanation. A hosted demo can be added then.
+- **Dashboard user testing:** ask a few people to try EEG Insight and note what is unclear. A hosted demo is possible later (the repository is private for now).
 
 ## Data source and citation
 

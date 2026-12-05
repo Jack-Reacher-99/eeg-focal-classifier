@@ -1,0 +1,9 @@
+# Streamlit settings for the EEG Insight dashboard (read automatically by "streamlit run app.py")
+[client]
+toolbarMode = "minimal"        # hide developer buttons such as "Deploy"
+
+[browser]
+gatherUsageStats = false       # do not send usage statistics to Streamlit
+
+[server]
+maxUploadSize = 5              # MB; one EEG file is only about 0.3 MB
