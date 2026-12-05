@@ -46,18 +46,28 @@ def label_from_filename(path):
     raise ValueError(f"Cannot tell if this file is focal or non-focal: {path}")
 
 
+def parse_eeg_text(text, source="file"):
+    """
+    Turn the TEXT of one EEG file into two 1-D arrays: x (channel X) and y (channel Y).
+    Used by load_eeg_file() below and by the dashboard (for uploaded files and
+    files read straight out of the downloaded .zip archives).
+    `source` is only used in error messages (e.g. the file name).
+    """
+    # Replace commas/semicolons with spaces, so any of these separators work
+    text = text.replace(",", " ").replace(";", " ")
+    lines = [line for line in text.splitlines() if line.strip()]  # skip empty lines
+    data = np.loadtxt(lines, dtype=float, ndmin=2)
+
+    if data.shape[1] != 2:
+        raise ValueError(f"{source}: expected 2 columns (X and Y), got {data.shape[1]}")
+    if data.shape[0] != EXPECTED_SAMPLES:
+        print(f"  Warning: {source} has {data.shape[0]} samples, expected {EXPECTED_SAMPLES}")
+    return data[:, 0], data[:, 1]
+
+
 def load_eeg_file(path):
     """
     Read ONE file and return two 1-D arrays: x (channel X) and y (channel Y).
     Only this one file is in memory, which keeps RAM use tiny (~160 KB).
     """
-    text = Path(path).read_text()
-    # Replace commas/semicolons with spaces, so any of these separators work
-    text = text.replace(",", " ").replace(";", " ")
-    data = np.loadtxt(text.splitlines(), dtype=float)
-
-    if data.ndim != 2 or data.shape[1] != 2:
-        raise ValueError(f"{path}: expected 2 columns, got shape {data.shape}")
-    if data.shape[0] != EXPECTED_SAMPLES:
-        print(f"  Warning: {Path(path).name} has {data.shape[0]} samples, expected {EXPECTED_SAMPLES}")
-    return data[:, 0], data[:, 1]
+    return parse_eeg_text(Path(path).read_text(), source=Path(path).name)
